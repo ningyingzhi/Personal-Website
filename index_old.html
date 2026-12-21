@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yingzhi Ning</title>
+    <style>
+        /* --- LOAD CUSTOM FONT --- */
+        @font-face {
+            font-family: 'VisbyRoundCF-Regular';
+            src: url('VisbyRoundCF-Regular.otf') format('opentype'); 
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* --- AESTHETIC SETUP --- */
+        :root {
+            --text-color: #111111; 
+            --link-color: #000000;
+            --accent-color: #2A3B8F; 
+            --spacing: 25px;
+            --font-stack: 'VisbyRoundCF-Regular', 'Times New Roman', Times, serif;
+        }
+
+        body {
+            background-image: url('paper.jpg'); 
+            background-size: cover; 
+            background-position: center;
+            background-attachment: fixed; 
+            background-repeat: no-repeat;
+
+            color: var(--text-color);
+            font-family: var(--font-stack);
+            font-size: 15px; 
+            line-height: 1.5;
+            margin: 0;
+            padding: var(--spacing);
+            max-width: 1200px; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            margin-bottom: 60px;
+            padding-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 24px; 
+            font-weight: normal; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 15px 0; 
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            margin-right: 20px;
+            border-bottom: 1px solid transparent;
+            transition: border-bottom 0.2s;
+        }
+
+        nav a:hover {
+            border-bottom: 1px solid #000;
+        }
+
+        /* --- INFO PAGE LAYOUT (Homepage: Seal + Short Bio) --- */
+        .info-container {
+            display: flex;
+            align-items: center; 
+            gap: 40px;
+            max-width: 900px; 
+            margin: 0 auto;
+        }
+
+        .seal-image {
+            flex: 0 0 300px; 
+            height: auto;
+            display: block;
+            border: none;
+            outline: none;
+            background: transparent;
+        }
+
+        .bio-content {
+            flex: 1; 
+            max-width: 600px;
+        }
+        
+        /* --- NEW ARTIST STATEMENT PAGE STYLES (Full Statement: Portrait + Long Text) --- */
+        .statement-container {
+            display: flex;
+            align-items: flex-start; 
+            gap: 40px;
+            max-width: 900px; 
+            margin: 0 auto;
+        }
+        
+        .statement-image {
+            flex: 0 0 400px; 
+            max-width: 400px;
+            height: auto;
+            object-fit: cover;
+            display: block;
+        }
+
+
+        /* --- PROJECT INDEX GRID LAYOUT --- */
+        .project-index-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-top: 20px;
+        }
+
+        .project-thumbnail {
+            position: relative;
+            display: block;
+            aspect-ratio: 1 / 1; 
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .project-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        /* The overlay that darkens the image */
+        .thumbnail-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0); 
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            transition: background-color 0.3s ease;
+            padding: 15px; 
+        }
+
+        /* The title text inside the overlay */
+        .thumbnail-title {
+            color: white;
+            font-family: var(--font-stack);
+            font-size: 20px;
+            text-transform: uppercase;
+            text-align: center; 
+            display: block; 
+            width: 100%; 
+            opacity: 0; 
+            transition: opacity 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        /* --- HOVER EFFECTS FOR INDEX --- */
+        .project-thumbnail:hover .thumbnail-overlay {
+            background-color: rgba(0, 0, 0, 0.6); 
+        }
+
+        .project-thumbnail:hover .thumbnail-title {
+            opacity: 1; 
+        }
+        
+        .project-thumbnail:hover img {
+            transform: scale(1.05); 
+        }
+
+
+        /* --- SECTIONS --- */
+        section {
+            display: none; 
+            margin-bottom: 100px;
+        }
+
+        section.active {
+            display: block; 
+        }
+
+        /* --- ALIGNMENT LAYOUT --- */
+        .project-center-group {
+            display: flex;
+            justify-content: space-between; 
+            align-items: flex-start;
+            gap: 50px; 
+            width: 100%;
+        }
+
+        .project-media-content {
+            flex: 1; 
+        }
+
+        .project-menu-wrapper {
+            flex: 0 0 220px; 
+            position: sticky; 
+            top: 50vh; 
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: flex-end; 
+        }
+
+        /* --- SUB-NAVIGATION --- */
+        .project-sub-nav {
+            display: none; 
+            flex-direction: column;
+            align-items: flex-end; 
+            gap: 15px;
+        }
+        
+        .project-sub-nav.visible {
+            display: flex;
+        }
+
+        .sub-nav-btn {
+            background: none;
+            border: none;
+            font-family: var(--font-stack);
+            font-size: 18px;
+            color: #333; 
+            cursor: pointer;
+            text-align: right; 
+            padding: 0;
+            transition: color 0.3s;
+            white-space: nowrap; 
+        }
+
+        .sub-nav-btn:hover {
+            color: #000;
+        }
+
+        .sub-nav-btn.active-btn {
+            color: #000; 
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+        }
+
+        /* --- IMAGE STYLES --- */
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .img-wrapper {
+            overflow: hidden; 
+            cursor: zoom-in;
+            aspect-ratio: 4 / 3; 
+            background-color: rgba(0,0,0,0.05); 
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: 100%; 
+            object-fit: cover; 
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .img-wrapper:hover img {
+            transform: scale(1.05); 
+        }
+
+        .top-media-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 20px;
+            cursor: zoom-in;
+        }
+        
+        /* --- NEW STYLES FOR HORIZONTAL SCREENSHOTS --- */
+        .horizontal-stack .img-wrapper {
+            aspect-ratio: unset; 
+            height: auto;
+            margin-bottom: 20px; 
+        }
+        
+        .horizontal-stack .img-wrapper img {
+            width: 100%;
+            height: auto; 
+            object-fit: contain; 
+        }
+
+        /* --- VERTICAL STACK --- */
+        .vertical-wrapper {
+            overflow: hidden;
+            cursor: zoom-in;
+            margin-bottom: 20px; 
+        }
+
+        .vertical-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .vertical-wrapper:hover img {
+            transform: scale(1.05);
+        }
+
+        /* --- UTILITIES --- */
+        .sub-section { display: none; }
+        .sub-section.active-sub { display: block; }
+
+        .caption {
+            margin-bottom: 60px;
+            font-size: 12px; 
+            color: #111;
+        }
+        
+        .caption p {
+            line-height: 1.5;
+            margin-top: 10px;
+            font-size: 15px; 
+            text-align: left; 
+        }
+
+        .caption p:first-child {
+            font-size: 12px;
+            text-align: right; 
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* --- LIGHTBOX --- */
+        #lightbox {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); 
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+
+        #lightbox img {
+            max-width: 80%;
+            max-height: 80%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media screen and (max-width: 768px) {
+            body { padding: 15px; }
+            header { margin-bottom: 40px; }
+            
+            .project-index-grid { grid-template-columns: 1fr; }
+            
+            .info-container, .statement-container { flex-direction: column; align-items: flex-start; gap: 30px; }
+            .seal-image, .statement-image { flex: none; width: 100%; max-width: 100%; }
+            .project-center-group { flex-direction: column-reverse; gap: 20px; }
+            .project-menu-wrapper { position: relative; top: 0; transform: none; width: 100%; justify-content: flex-start; border-bottom: 1px solid #ccc; padding-bottom: 15px; margin-bottom: 15px; }
+            .project-sub-nav { align-items: flex-start; gap: 10px; }
+            .image-grid { grid-template-columns: 1fr; }
+            
+            .caption p:first-child { text-align: left; }
+            
+            .horizontal-stack { padding: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Enlarged View">
+    </div>
+
+    <header>
+        <div class="header-left">
+            <h1><a href="javascript:void(0)" onclick="showSection('info')" style="text-decoration:none; color:black;">Yingzhi Ning</a></h1>
+            <nav>
+                <a href="javascript:void(0)" onclick="showSection('full-artist-statement')"><strong>ARTIST STATEMENT</a>
+                <a href="javascript:void(0)" onclick="showSection('home')"><strong>PROJECT INDEX</a>
+            </nav>
+        </div>
+    </header>
+
+    <section id="info" class="active">
+        <div class="info-container">
+            <img src="seal.png" alt="Artist Seal" class="seal-image">
+            
+            <div class="bio-content">
+                <p><strong>Yingzhi (Allen) Ning </strong>is a sound artist, engineer, and designer working across installation, product design, sound design, and music engineering.</p>
+                He has been entrusted to work on projects presented at: <br>
+                MIT<br>
+                TANK Shanghai<br>
+                Hebei Provincial Museum<br>
+                Guangzhou Opera House<br>
+                and 41 Cooper Gallery.<br>
+                <br>
+            </div>
+        </div>
+    </section>
+    
+    <section id="full-artist-statement">
+        <div class="statement-container">
+            <img src="R0005535.jpg" alt="Portrait Image" class="statement-image">
+            
+            <div class="bio-content">
+                <p>
+                    <strong>Yingzhi (Allen) Ning</strong> is a sound artist, engineer, and designer working across installation, product design, sound design, and music engineering. Graduating from New York University with a double major in Music Technology and Economics, he received comprehensive training to address real-world challenges with artistic and academic disciplines. He is currently pursuing a Master in Design Studies (MDes) at the Harvard University Graduate School of Design.
+                </p>
+                <p>
+                    Alongside his education, Allen has gained abundant hands-on experience in multiple renowned music and art companies, where he worked on sound and visual design and production of museum projects, concert and studio recordings, and other artists’ exhibitions.
+                </p>
+                <p>
+                    Inspired by the works of philosophers, notably Christoph Cox and Gilles Deleuze, Allen’s research mainly focuses on utilizing sound as a physical and symbolic force to expand the boundaries of cultures with art and technology. This theme is prominent across his works, including sound installations <em>Traces of Ripples</em> and <em>Stents</em>, where he digs deep into the essence of calligraphy and presents it in ways that are relevant to today’s world music technology and design.
+                </p>
+                <p>
+                    He has been entrusted with sound and visual design, as well as music recording and engineering of projects that were presented at MIT ACT & Wiesner Galleries, TANK Shanghai, Hebei Provincial Museum, 41 Cooper Gallery, and Guangzhou Opera House.
+                </p>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="home">
+        <div class="project-index-grid">
+            
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('blaProject')">
+                <img src="77254ca13e9b02777ea65a45cef8ed49.jpg" alt="BLA-01 Hi-Fi Speakers">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">BLA-01 HI-FI SPEAKERS</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('thermaloProject')">
+                <img src="99804E93-6A17-4992-ADCC-848352D5BFF0.PNG" alt="Thermalo">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">THERMALO</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('project3')">
+                <img src="Screenshot 2025-11-26 at 5.30.20 PM.jpg" alt="Stents">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">STENTS</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('project2')">
+                <img src="IMG_7767.jpg" alt="Traces of Ripples">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">TRACES OF RIPPLES</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('project1')">
+                <img src="a3e6044174943588bc1776341ae2ce2d.jpg" alt="She Swims in Silence">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">SHE SWIMS IN SILENCE - MIT</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('hebeiProject')">
+                <img src="Screenshot 2025-11-22 at 9.57.45 PM.jpg" alt="Hebei Resonance">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">RESOnance - HEBEI PROVINCIAL MUSEUM</span>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="project-thumbnail" onclick="showSection('pontusProject')">
+                <img src="40468A70-E458-4823-8363-73C1D17C96FB.PNG" alt="Pontus Echo">
+                <div class="thumbnail-overlay">
+                    <span class="thumbnail-title">PONTUS' ECHO - TANK SHANGHAI</span>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <section id="project1" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="mit-act" class="sub-section active-sub">
+                    <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                      <source src="0bc3laa5aaab5yai7ojgfvufcwgd2bmaduaa.f10002.mp4" type="video/mp4">
+                    </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="a3e6044174943588bc1776341ae2ce2d.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="0aefbe6f641bbb868403133c8967e189.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="05dfe653b61913f7087fdf8b2b024f38.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="0c749071ae75242cfc13869f188b464f.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="87a04486b3e77cba6388d2978f552b6b.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="7648cf4676ddaef890643c3d26e45d72.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-6.</strong> Installation views at ACT Gallery.</p>
+                        <p><strong>She Swims in Silence (2025)</strong><br>
+                        <em>Fishing net structure, 3d-printed speakers, multichannel sound, mirrors, VR audio & video</em></p>
+                        <p>Collaborating with artist Haozhen Feng (MIT ACT '25), She Swims in Silence uses a suspended fishing net decorated with hundreds of mirrors as an immersive environment to recall a period in Chinese history, when young women were encouraged to move to and develop Xinjiang. Their voices and identities were often absorbed into collective life, leaving few personal narratives behind.</p>
+                        <p>The net vibrates with layered sound from eight speakers surrounding and hovering the net: factory noise, model operas, slogans, and women’s voices. As viewers step into the structure, they become participants and witnesses of the memory from this piece of history. Through light, sound, and vibration, the work hints at stories that resonate beneath the surface.</p>
+                        <p>I worked on speaker design, sound design, parts of visual design, and VR sound design.</p>
+                    </div>
+                </div>
+
+                <div id="mit-wiesner" class="sub-section">
+                    <img src="IMG_0443.jpg" class="top-media-img" onclick="openLightbox(this.src)" alt="Wiesner Main">
+                    
+                    <div class="image-grid">
+                        <div class="img-wrapper">
+                            <img src="a2d6b813d3270bcb24bd63a907bd3855.jpg" onclick="openLightbox(this.src)" alt="Wiesner 1">
+                        </div>
+                        <div class="img-wrapper">
+                            <img src="3b3d3993d5f6688cf08b2d2bc436d432.jpg" onclick="openLightbox(this.src)" alt="Wiesner 2">
+                        </div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-3.</strong> Installation views at Wiesner Gallery.</p>
+                    </div>
+                </div>
+
+                <div id="process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="ca5affd8-d451-4830-b38c-992f4831419a.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="fe5033cd-aaef-4b24-94a6-0c1604d3e9eb.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="bf3278f42f70a6dc7b145f2edff983c.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="752df304e332af2c5daf4440c7a90073.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screen Shot 2025-07-24 at 3.44.56 PM.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-5.</strong> Workstation screenshots / Process documentation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="proj1-menu" class="project-sub-nav visible">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('mit-act', this, 'project1')">ACT GALLERY</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('mit-wiesner', this, 'project1')">WIESNER GALLERY</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('process', this, 'project1')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="project2" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="traces-exhibition" class="sub-section active-sub">
+                    <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                        <source src="Traces of Ripples Low.mp4" type="video/mp4">
+                      </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="IMG_7767.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="IMG_7771.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="R0006044.JPG" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-28 at 4.39.30 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-28 at 4.43.30 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-28 at 4.41.52 PM.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    
+                    <div class="caption">
+                        <p><strong>Fig 1-6.</strong> Installation views.</p>
+                        <p><strong>Traces of Ripples (2025)</strong><br>
+                        <em>Dual-cassette loop system, calligraphy water mat & brush, contact microphone, magnetic tape, Max MSP patch</em></p>
+                        <p>In Traces of Ripples, the audience is invited to write on a calligraphy water mat where every stroke is made with water instead of ink. As the brush moves on the mat, a contact microphone and cassette recorder immediately capture the friction and pressure of the gesture onto an infinite tape loop. A second cassette player plays this recording back in near real-time.</p>
+                        <p>The Max MSP patch listens to the cassette’s output in real time: whenever it detects new bursts of sound, it triggers random segments of an imported Guqin song. Therefore, each gesture leads to two sounds, the raw brush-mat friction and Guqin fragments, which are shortly erased when new materials get recorded onto the tape loop. </p>
+                        <p>As the water marks evaporate and the magnetic traces are erased, the installation returns to a faint hiss, waiting for the next stroke to set the system in motion again. The same could be said about calligraphy and any other culture: if it isn’t constantly practiced, it will eventually fade away.</p>
+                        <p>I worked on everything individually. </p>
+                    </div>
+                </div>
+
+                <div id="traces-process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="Drafts-8 2.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Draft 1"></div>
+                        <div class="img-wrapper"><img src="Drafts-9 3.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Draft 2"></div>
+                        <div class="img-wrapper"><img src="IMG_6811 2.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Fabrication 1"></div>
+                        <div class="img-wrapper"><img src="IMG_6468 3.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Fabrication 2"></div>
+                        <div class="img-wrapper"><img src="IMG_7054.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Fabrication 3"></div>
+                        <div class="img-wrapper"><img src="R0006027.JPG" onclick="openLightbox(this.src)" alt="Traces of Ripples Fabrication 4"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-6.</strong> Documentation of design and fabrication steps.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="proj2-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('traces-exhibition', this, 'project2')">EXHIBITION PHOTOS</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('traces-process', this, 'project2')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="project3" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="stents-exhibition" class="sub-section active-sub">
+                    <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                      <source src="Stents Video Low.mp4" type="video/mp4">
+                    </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-26 at 5.30.20 PM.jpg" onclick="openLightbox(this.src)" alt="Stents Image 1"></div>
+                        <div class="img-wrapper"><img src="R0006048.JPG" onclick="openLightbox(this.src)" alt="Stents Image 2"></div>
+                    </div>
+                    
+                    <div class="caption">
+                        <p><strong>Fig 1-2.</strong> Exhibition views.</p>
+                        <p><strong>Stents (2025)</strong><br>
+                        <em>Bamboo tubes, metal tubes, wood and metal sheets, nylon ties, conduction speakers (sound exciters), music composition</em></p>
+                        <p>Stents is a sound sculpture that contains two cube structures, one made up of bamboo tubes and sheets, and the other with metal ones. Observed from the front, the bamboo structure writes out the Chinese character “家”, translating into “home”, while the metal structure draws out the shape of a house. This also ties to the materiality of calligraphy, where bamboo tubes are reminiscent of bamboo brushes while metal tubes are reminiscent of pens.</p>
+                        <p>Two conduction speakers are attached to each structure, playing a composition of field recordings and samples of construction sites in Hong Kong that still use bamboo scaffolding, and construction sites in New York City that use metal scaffolding. Bamboo and metal hitting sounds are transformed into drone sounds to accompany the field recordings. Altogether, the work preserves and recreates the classic street views of two cities with distinct cultures and atmospheres.</p>
+                        <p>I worked on everything individually. </p>
+                    </div>
+                </div>
+
+                <div id="stents-process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="R0005995.JPG" onclick="openLightbox(this.src)" alt="Fabrication 1"></div>
+                        <div class="img-wrapper"><img src="R0006006.jpg" onclick="openLightbox(this.src)" alt="Fabrication 2"></div>
+                        <div class="img-wrapper"><img src="R0006007.JPG" onclick="openLightbox(this.src)" alt="Fabrication 3"></div>
+                        <div class="img-wrapper"><img src="R0006014.JPG" onclick="openLightbox(this.src)" alt="Fabrication 4"></div>
+                        <div class="img-wrapper"><img src="R0006021.JPG" onclick="openLightbox(this.src)" alt="Fabrication 5"></div>
+                        <div class="img-wrapper"><img src="R0006017.JPG" onclick="openLightbox(this.src)" alt="Fabrication 6"></div>
+                        <div class="img-wrapper"><img src="Drafts-10.jpg" onclick="openLightbox(this.src)" alt="Fabrication 6"></div>
+                        <div class="img-wrapper"><img src="Drafts-11.jpg" onclick="openLightbox(this.src)" alt="Fabrication 6"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-6.</strong> Documentation of design and fabrication steps.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="proj3-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('stents-exhibition', this, 'project3')">EXHIBITION PHOTOS</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('stents-process', this, 'project3')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="hebeiProject" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="hebei-light" class="sub-section active-sub">
+                    <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                      <source src="Hebei Museum Video.mp4" type="video/mp4">
+                    </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="640.gif" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="1bccd9c484e457dd74dd157650a4ea32.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="3ca17365b0bc10732c5b487cbdba2d49.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-22 at 9.59.17 PM.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-4.</strong> Installation views.</p>
+                        <p><strong>Where Light Ferments, Time Resounds (2025)</strong><br>
+                        <em>Installation, mixed media</em></p>
+                        <p>Commissioned by Hebei Provincial Museum, Where Light Ferments, Time Resounds reinterprets the ancient gilt-bronze vessel through nine stacked slices of bird-seal patterns. When viewers move their hands in front of the structure, a Kinect gesture sensor activates shifting projections and sound, briefly lighting up the carved motifs.</p>
+                        <p>Rich visual and sonic elements create a momentary glow, allowing the past to surface for an instant before fading back into shadow.</p>
+                        <p>I worked on sound design, parts of visual and TouchDesigner design.</p>
+                    </div>
+                </div>
+
+                <div id="hebei-mist" class="sub-section">
+                    <img src="641.gif" class="top-media-img" onclick="openLightbox(this.src)" alt="Mist Main">
+
+                    <div class="image-grid">
+                        <div class="img-wrapper">
+                            <img src="Screenshot 2025-11-26 at 5.45.19 PM.png" onclick="openLightbox(this.src)" alt="Mist 1">
+                        </div>
+                        <div class="img-wrapper">
+                            <img src="Screenshot 2025-11-26 at 5.46.49 PM.png" onclick="openLightbox(this.src)" alt="Mist 2">
+                        </div>
+                        <div class="img-wrapper">
+                            <img src="642.gif" onclick="openLightbox(this.src)" alt="Mist 3">
+                        </div>
+                        <div class="img-wrapper" style="background:none; cursor:default;"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-4.</strong> Mist of the Censer Realm.</p>
+                        <p><strong>Mist of the Censer Realm (2025)</strong><br>
+                        <em>Installation, mixed media</em></p>
+                        <p>Commissioned by Hebei Provincial Museum, Mist of the Censer Realm transforms the Boshanlu censer into an inverted mountain structure. Placing a hand beneath it triggers streams of light, sound, moving particles, and rising mist-like visuals that echo the censer’s ancient imagery.</p>
+                        <p>This is a dialogue that spans thousands of years: from bronze censer to digital interaction, what endures is the Chinese pursuit of harmony between humanity and nature.</p>
+                        <p>I worked on sound design and parts of visual design.</p>
+                    </div>
+                </div>
+
+                <div id="hebei-process" class="sub-section">
+                    <div class="horizontal-stack">
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-21 at 11.17.59 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-21 at 11.18.22 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-21 at 11.18.48 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-21 at 11.19.01 PM.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-21 at 11.19.15 PM.png" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-5.</strong> Documentation of design and fabrication steps.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="hebei-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('hebei-light', this, 'hebeiProject')">WHERE LIGHT FERMENTS,<br>TIME RESOUNDS</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('hebei-mist', this, 'hebeiProject')">MIST OF THE CENSER REALM</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('hebei-process', this, 'hebeiProject')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pontusProject" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="pontus-exhibition" class="sub-section active-sub">
+                    <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                      <source src="1750232769599081.mp4" type="video/mp4">
+                    </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-22 at 9.54.13 PM.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="Screenshot 2025-11-22 at 9.55.05 PM.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="88f0341686552687780aecf7714baa6c.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="721adfe4ce4212838edffbbb18f02d61.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="b7ad25339fc01bfd59480818624b197a.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="73223973705ad073cbbcf44ac576aadb.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    
+                    <div class="caption">
+                        <p><strong>Fig 1-6.</strong> Installation views at TANK Shanghai.</p>
+                        <p><strong>Pontus’ Echo (2024 - 2025)</strong><br>
+                        <em>Interactive gauze-screen installation, flexible circuits, glass, projection system, ambiance music</em></p>
+                        <p>In Potus’ Echo, layers of gauze and flexible circuits form a suspended structure that carries flowing, data-driven visuals. These projections, which are generated from satellite imagery, hydrological data, and field recordings, move like water across the surface, shifting in color and texture as the data changes. Ambiance music which emphasizes found sounds accompanies the visual elements.</p>
+                        <p>When viewers touch the gauze, the screens sway and distort, causing the projection to ripple and rotate in real time. Glass sculptures reminiscent of marine organisms hang within the piece, pointing to the intertwined relationships among humans, glassmaking, sand, and the ocean. These interactions encourage viewers to rethink their role within Earth’s unstable and interconnected systems.</p>
+                        <p>I worked on sound design and parts of visual design.</p>
+                    </div>
+                </div>
+
+                <div id="pontus-process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="bc639619-2fff-472e-8e33-bc794f1cf17e.jpeg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="19311746607260_.pic_hd.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-2.</strong> Process documentation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="pontus-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('pontus-exhibition', this, 'pontusProject')">EXHIBITION PHOTOS</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('pontus-process', this, 'pontusProject')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="thermaloProject" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="thermalo-images" class="sub-section active-sub">
+                     <video width="100%" height="auto" controls muted playsinline loop style="margin-bottom: 20px;">
+                        <source src="Thermalo Video Final.mp4" type="video/mp4">
+                    </video>
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="IMG_3657.JPG" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="R0005024.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="R0005025.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="R0005029.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    
+                    <div class="caption">
+                        <p><strong>Fig 1-4.</strong> Product images.</p>
+                        <p><strong>Thermalo (2024 - 2025)</strong><br>
+                        <em>Teensy microcontroller, thermal camera, custom PCB, custom enclosure</em></p>
+                        <p>Thermalo is a temperature-sensitive synthesizer that turns heat into sound. A thermal camera on the back of the device collects temperature data, and the Teensy chip processes this information and updates the thermal graph on the screen in real time. The code translates the colors in the thermal graph into sound, generating different waveforms and frequencies according to colors.</p>
+                        <p>Influenced by jazz theory, the instrument gives users control over musical structure. They can choose from ten scales, twelve root notes, and adjust the tempo using the keys and knobs. A built-in speaker and an audio jack offer two output options, and additional buttons on the top corner and a third knob are reserved for future modes and functions.</p>
+                        <p>As an extension of Christoph Cox’s idea of sound as sonic flux, Thermalo treats temperature as a flowing, ever-changing material that directly shapes the instrument’s sound. Heat becomes color, and color becomes sound. It is an ongoing interaction where the surrounding environment and musical choice continuously compose the piece together.</p>
+                        <p>I worked on everything individually. </p>
+                    </div>
+                </div>
+
+                <div id="thermalo-process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="R0005032.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="R0005034.JPG" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="image2.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="image10.png" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="FullSizeRender.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-5.</strong> Documentation of PCB designs & alternative enclosure design.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="thermalo-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('thermalo-images', this, 'thermaloProject')">PRODUCT IMAGES</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('thermalo-process', this, 'thermaloProject')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="blaProject" class="project-detail">
+        <div class="back-btn" onclick="showSection('home')">&larr; Back to Project Index</div>
+        
+        <div class="project-center-group">
+            <div class="project-media-content">
+                
+                <div id="bla-exhibition" class="sub-section active-sub">
+                    <img src="fe74747776596bd4583be78c9b69360c.jpg" class="top-media-img" onclick="openLightbox(this.src)" alt="BLA-01 Main">
+
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="77254ca13e9b02777ea65a45cef8ed49.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="d23f2f80296fd57eb6cf2aa468cf6b31.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="49d6a9fd4131f0e4bf453d4afebfbf4f.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="c033eecc869add1337b0a13e0475750e.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="8dfc3455fe69cf996157b02ee86ff28b.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="fab7cfbaa6a1539df5d2a64ce3397e51.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    
+                    <div class="caption">
+                        <p><strong>Fig 1-7.</strong> Exhibition views.</p>
+                        <p><strong>BLA-01 Hi-Fi Speakers (2026)</strong><br>
+                        <em>Baltic birch enclosures, JBL 2226H low frequency transducers, JBL 2446H compression drivers, 2-way passive crossover circuit, hand-painted finish</em></p>
+                        <p>Commissioned by David Sonubi (Better Listening studio) for Ace Hotel Brooklyn, the BLA-01 Hi-Fi Speakers are a collaborative effort. Together with my partners Brian Suber and Xavier Sang, I designed the crossover circuit and acoustic treatment, and fabricated the speakers.</p>
+                        <p>The BLA-01 speakers measure 70 cm x 65 cm x 45 cm. They are crafted from sustainable Baltic birch and hand-painted by New York-based artist Quiana Parks. The sound system is powered by JBL 2226H low frequency transducers and JBL 2446H compression drivers, joined by a custom 2-way passive crossover circuit.</p>
+                    </div>
+                </div>
+
+                <div id="bla-process" class="sub-section">
+                    <div class="image-grid">
+                        <div class="img-wrapper"><img src="5382ff0678a7cf86066e7708f7196c6d.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="0e7abf67ae7dbbf4f0fbb5482b89d4f6.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="23196126a009c73aea83f69ed7844056.jpg" onclick="openLightbox(this.src)"></div>
+                        <div class="img-wrapper"><img src="7b3cba3c4042af788ccdc4d6a7c3536f.jpg" onclick="openLightbox(this.src)"></div>
+                    </div>
+                    <div class="caption">
+                        <p><strong>Fig 1-4.</strong> Circuit design and fabrication process.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-menu-wrapper">
+                <div id="bla-menu" class="project-sub-nav">
+                    <button class="sub-nav-btn active-btn" onclick="switchSubSection('bla-exhibition', this, 'blaProject')">EXHIBITION PHOTOS</button>
+                    <button class="sub-nav-btn" onclick="switchSubSection('bla-process', this, 'blaProject')">DESIGN & FABRICATION</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <script>
+        function showSection(sectionId, pushState = true, scroll = true) {
+            // Hide all
+            const sections = document.querySelectorAll('section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            // Pause videos
+            document.querySelectorAll('video').forEach(vid => {
+                vid.pause();
+            });
+
+            // Show active
+            const activeSection = document.getElementById(sectionId);
+            activeSection.classList.add('active');
+            
+            // Scroll to top only when navigating (pushState=true) or explicitly told to (scroll=true)
+            if (scroll && pushState) { 
+                window.scrollTo(0,0);
+            }
+
+            // Autoplay Video
+            const activeSub = activeSection.querySelector('.sub-section.active-sub') || activeSection;
+            const activeVideo = activeSub ? activeSub.querySelector('video') : null;
+            
+            if (activeVideo) {
+                activeVideo.muted = true; 
+                activeVideo.play().catch(e => console.log("Autoplay blocked:", e));
+            }
+
+            // Manage Side Menus
+            document.querySelectorAll('.project-sub-nav').forEach(nav => {
+                nav.classList.remove('visible');
+            });
+
+            if (sectionId === 'project1') document.getElementById('proj1-menu').classList.add('visible');
+            else if (sectionId === 'project3') document.getElementById('proj3-menu').classList.add('visible');
+            else if (sectionId === 'project2') document.getElementById('proj2-menu').classList.add('visible');
+            else if (sectionId === 'hebeiProject') document.getElementById('hebei-menu').classList.add('visible');
+            else if (sectionId === 'pontusProject') document.getElementById('pontus-menu').classList.add('visible');
+            else if (sectionId === 'thermaloProject') document.getElementById('thermalo-menu').classList.add('visible'); // Added Thermalo Menu
+            else if (sectionId === 'blaProject') document.getElementById('bla-menu').classList.add('visible');
+
+            // Reset Sub-section states on new visit
+            if (sectionId !== 'project1') resetSubSectionState('project1', 'mit-act', 'proj1-menu');
+            if (sectionId !== 'project3') resetSubSectionState('project3', 'stents-exhibition', 'proj3-menu'); 
+            if (sectionId !== 'project2') resetSubSectionState('project2', 'traces-exhibition', 'proj2-menu');
+            if (sectionId !== 'hebeiProject') resetSubSectionState('hebeiProject', 'hebei-light', 'hebei-menu');
+            if (sectionId !== 'pontusProject') resetSubSectionState('pontusProject', 'pontus-exhibition', 'pontus-menu');
+            if (sectionId !== 'thermaloProject') resetSubSectionState('thermaloProject', 'thermalo-images', 'thermalo-menu'); // Added Thermalo Reset
+            if (sectionId !== 'blaProject') resetSubSectionState('blaProject', 'bla-exhibition', 'bla-menu');
+
+
+            // HISTORY API IMPLEMENTATION
+            if (pushState) {
+                // Determine the URL hash for the main section
+                let urlHash = '#' + sectionId;
+
+                // Handle default hash for the info section
+                if (sectionId === 'info') {
+                    urlHash = '#'; // Root URL
+                } else if (sectionId === 'full-artist-statement') {
+                    urlHash = '#artist-statement-full';
+                }
+
+                // If navigating to a project, check if we need to include the default sub-section in the URL for deep-linking
+                if (sectionId === 'project1' && document.getElementById('mit-act').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-mit-act';
+                } else if (sectionId === 'project3' && document.getElementById('stents-exhibition').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-stents-exhibition';
+                } else if (sectionId === 'project2' && document.getElementById('traces-exhibition').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-traces-exhibition';
+                } else if (sectionId === 'hebeiProject' && (document.getElementById('hebei-light').classList.contains('active-sub') || document.getElementById('hebei-process').classList.contains('active-sub'))) {
+                    // Check which Hebei sub-section is active
+                    const activeHebeiSub = document.querySelector('#hebeiProject .sub-section.active-sub');
+                    urlHash = '#' + sectionId + '-' + (activeHebeiSub ? activeHebeiSub.id : 'hebei-light');
+                } else if (sectionId === 'pontusProject' && document.getElementById('pontus-exhibition').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-pontus-exhibition';
+                } else if (sectionId === 'thermaloProject' && document.getElementById('thermalo-images').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-thermalo-images'; // Added Thermalo History
+                } else if (sectionId === 'blaProject' && document.getElementById('bla-exhibition').classList.contains('active-sub')) {
+                    urlHash = '#' + sectionId + '-bla-exhibition';
+                }
+
+                history.pushState({id: sectionId, subId: activeSub ? activeSub.id : null}, null, urlHash);
+            }
+        }
+
+        /**
+         * The core function to switch sub-sections and update history.
+         */
+        function switchSubSection(subId, btnElement, projectId) {
+            const parentProject = document.getElementById(projectId);
+
+            if (parentProject) {
+                // 1. Hide all sub-sections in the current project
+                parentProject.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active-sub'));
+                
+                // 2. Show the target sub-section
+                const targetSub = document.getElementById(subId);
+                targetSub.classList.add('active-sub');
+
+                // 3. Handle video playback
+                parentProject.querySelectorAll('video').forEach(v => v.pause());
+                const newVideo = targetSub.querySelector('video');
+                if(newVideo) {
+                    newVideo.muted = true;
+                    newVideo.play().catch(e => console.log("Autoplay blocked:", e));
+                }
+
+                // 4. Update active button state
+                parentProject.querySelectorAll('.sub-nav-btn').forEach(btn => btn.classList.remove('active-btn'));
+                btnElement.classList.add('active-btn');
+                
+                // 5. Update browser history to save the current sub-section
+                history.pushState({id: projectId, subId: subId}, null, '#' + projectId + '-' + subId);
+            }
+        }
+
+
+        // HANDLE BROWSER BACK BUTTON
+        window.onpopstate = function(event) {
+            if (event.state && event.state.id) {
+                // If the state includes a subId, switch the sub-section without pushing a new state
+                if (event.state.subId) {
+                    
+                    // 1. Show the main project section
+                    document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+                    const mainSection = document.getElementById(event.state.id);
+                    mainSection.classList.add('active');
+                    
+                    // 2. Switch to the specific sub-section
+                    const btn = document.querySelector(`.project-sub-nav.visible button[onclick*="${event.state.subId}"`);
+                    
+                    // Perform the sub-section switch logic without pushing history again (pushState=false logic inside)
+                    if (btn) {
+                        // Manual activation logic copied from switchSubSection (without pushState)
+                        mainSection.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active-sub'));
+                        const targetSub = document.getElementById(event.state.subId);
+                        targetSub.classList.add('active-sub');
+                        
+                        mainSection.querySelectorAll('.sub-nav-btn').forEach(b => b.classList.remove('active-btn'));
+                        btn.classList.add('active-btn');
+                        
+                        // Handle video playback for the restored sub-section
+                        mainSection.querySelectorAll('video').forEach(v => v.pause());
+                        const newVideo = targetSub.querySelector('video');
+                        if(newVideo) {
+                            newVideo.muted = true;
+                            newVideo.play().catch(e => console.log("Autoplay blocked:", e));
+                        }
+                    }
+
+                    // 3. Ensure the menu is visible 
+                    document.querySelectorAll('.project-sub-nav').forEach(nav => nav.classList.remove('visible'));
+                    if (event.state.id === 'project1') document.getElementById('proj1-menu').classList.add('visible');
+                    else if (event.state.id === 'project3') document.getElementById('proj3-menu').classList.add('visible');
+                    else if (event.state.id === 'project2') document.getElementById('proj2-menu').classList.add('visible');
+                    else if (event.state.id === 'hebeiProject') document.getElementById('hebei-menu').classList.add('visible');
+                    else if (event.state.id === 'pontusProject') document.getElementById('pontus-menu').classList.add('visible');
+                    else if (event.state.id === 'thermaloProject') document.getElementById('thermalo-menu').classList.add('visible'); // Added Thermalo Popstate
+                    else if (event.state.id === 'blaProject') document.getElementById('bla-menu').classList.add('visible');
+
+                } else {
+                    // Otherwise, switch the main section using the standard function
+                    showSection(event.state.id, false, false); 
+                }
+            } else {
+                // Default to the info page if history is empty (e.g., initial load or hitting root)
+                showSection('info', false, false);
+            }
+        };
+
+
+        function resetSubSectionState(projectId, defaultSubId, menuId) {
+            const projectEl = document.getElementById(projectId);
+            const menuEl = document.getElementById(menuId);
+            
+            projectEl.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active-sub'));
+            document.getElementById(defaultSubId).classList.add('active-sub');
+            
+            menuEl.querySelectorAll('.sub-nav-btn').forEach(btn => btn.classList.remove('active-btn'));
+            menuEl.querySelector('.sub-nav-btn:first-child').classList.add('active-btn');
+        }
+
+        // --- Lightbox functions (Unchanged) ---
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+
+        // INITIAL LOAD HANDLING
+        window.onload = () => {
+            const hash = window.location.hash.substring(1);
+            let sectionId = 'info'; // Default is now the short bio/seal page
+            let subId = null;
+
+            if (hash === 'artist-statement-full') {
+                sectionId = 'full-artist-statement';
+            } else if (hash) {
+                const parts = hash.split('-');
+                if (document.getElementById(parts[0]) && (parts.length === 2 || (parts.length > 2 && hash.includes(parts[0])))) {
+                    sectionId = parts[0];
+                    subId = hash;
+                } else if (document.getElementById(hash)) {
+                    sectionId = hash;
+                }
+            }
+            
+            showSection(sectionId, false, false);
+
+            if (subId) {
+                const targetSubId = subId.replace(sectionId + '-', '');
+                const targetSub = document.getElementById(targetSubId);
+
+                if (targetSub) {
+                    const parentProject = document.getElementById(sectionId);
+                    parentProject.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active-sub'));
+                    targetSub.classList.add('active-sub');
+                    
+                    const menu = parentProject.querySelector('.project-sub-nav');
+                    menu.querySelectorAll('.sub-nav-btn').forEach(btn => btn.classList.remove('active-btn'));
+                    const targetBtn = menu.querySelector(`[onclick*="${targetSub.id}"]`);
+                    if(targetBtn) targetBtn.classList.add('active-btn');
+
+                    const newVideo = targetSub.querySelector('video');
+                    if(newVideo) {
+                        newVideo.muted = true;
+                        newVideo.play().catch(e => console.log("Autoplay blocked:", e));
+                    }
+                }
+            }
+
+            const currentState = {
+                id: sectionId, 
+                subId: subId ? subId.replace(sectionId + '-', '') : null
+            };
+            history.replaceState(currentState, null, window.location.hash || ''); 
+
+            window.scrollTo(0,0);
+        };
+    </script>
+
+</body>
+</html>

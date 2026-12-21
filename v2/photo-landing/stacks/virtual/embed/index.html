@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111">
+<title>Virtual Cairn</title>
+<meta name="claude:search" content="A one-screen playable 3D stacking modular synth in a quiet Haas grotesk layout: the blocks are coloured dot-and-line networks, the background is a dark horizontal gradient of the colours of the blocks in the stack that shifts as blocks snap on and off, a faint control rail on the left holds each stacked block's hairline sliders, and one row of small capitals with LED dots runs along the bottom.">
+<!--
+  Virtual stack v4 "gradient" (Allen, 2026-12-13): the Haas layout (v2) on one screen, no scrolling and no theme button.
+  Background = live horizontal gradient of the active blocks' colours (Core left, then stack order), kept dark so the blocks stay readable.
+  Controls sit in a faint rail on the left: only stacked blocks open their sliders; it brightens on hover.
+  Modules / Signal / Notes open from the header as pages (hash routes), not by scrolling; the slider bodies move into the Modules page while it is open.
+  Same 3D stack + sound as ../virtual_stack (shared app.js, engine.js, models).
+  Plan step: demo / virtual synth website. Written by Claude for Allen, 2026-12-13.
+  Run: python3 -m http.server 8000 in code/web_code, open localhost:8000/virtual_stack_v4_gradient/
+-->
+<style>
+@font-face { font-family: "NHD"; src: local("Neue Haas Display Roman"), local("NeueHaasDisplay-Roman"), local("Neue Haas Grotesk Display Pro"); font-weight: 400; }
+@font-face { font-family: "AHG"; src: local("Alte Haas Grotesk"), local("AlteHaasGrotesk"); font-weight: 400; }
+:root { --pad: clamp(14px, 2.4vw, 40px); --led: #ff5a36; --sans: "NHD", "Helvetica Neue", Arial, sans-serif; --body: "AHG", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html, body { height: 100%; overflow: hidden; background: #111; }
+body { color: #e9e7e2; font-family: var(--sans); font-size: 13px; line-height: 1.2; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* header: small capitals, two columns now (no nav) */
+.hd { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 var(--pad);
+  padding: 16px var(--pad); letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; pointer-events: none; color: rgba(244,242,237,.9); }
+.hd .line { color: rgba(244,242,237,.55); }
+.hd .hint { display: block; margin-top: 6px; font-size: 10px; letter-spacing: .1em; color: rgba(244,242,237,.32); }
+.hd > * { pointer-events: auto; }
+.hd nav { display: flex; justify-content: flex-end; gap: 18px; white-space: nowrap; }
+.hd nav a { color: inherit; text-decoration: none; opacity: .55; transition: opacity .3s; }
+.hd nav a.on, .hd nav a:hover { opacity: 1; }
+body.paged .hd { color: #111; }
+body.paged .hd .line { color: #6a6a6a; }
+body.paged .hd .hint { display: none; }
+
+#stack { position: fixed; inset: 0; }
+#stage { position: absolute; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 1.6s ease; }
+.rdy #stage canvas { opacity: 1; }
+#load { position: absolute; inset: 0; display: grid; place-items: center; color: #8c8a86; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; z-index: 2; }
+
+/* "Sound off" and "Switch the sound on to start." blink together until the sound is on */
+body.idle #readout, body.idle #power { animation: blinkline 1.8s ease-in-out infinite; }
+@keyframes blinkline { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+/* bottom row: power + readout + snap LEDs */
+.row { position: absolute; left: var(--pad); right: var(--pad); bottom: 14px; z-index: 3; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 24px;
+  font-size: 12.5px; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
+.row > * { pointer-events: auto; }
+.row .line { color: rgba(233,231,226,.6); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.row .lk { display: flex; justify-content: flex-end; gap: 34px; flex-wrap: wrap; }
+.foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 18px; z-index: 3; display: flex; justify-content: space-between; gap: 20px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(233,231,226,.38); pointer-events: none; }
+.led { position: relative; padding: 8px 0 8px 14px; color: rgba(244,242,237,.88); text-transform: inherit; letter-spacing: inherit; transition: color .4s ease; }
+.led::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; margin-top: -3px; border-radius: 50%;
+  background: rgba(0,0,0,.45); box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: background .35s, box-shadow .35s; }
+.led:hover { color: #fff; }
+.led:hover::before { background: #8a3a28; }
+.led.lit::before, #power.on::before { background: var(--led); box-shadow: 0 0 6px 1px rgba(255,90,54,.75), 0 0 16px 3px rgba(255,90,54,.25); }
+#power:not(.on)::before { animation: breathe 3.6s ease-in-out 2s infinite; }
+#power { color: #fff; }
+@keyframes breathe { 0%, 100% { background: rgba(0,0,0,.45); box-shadow: none; } 50% { background: #b8442b; box-shadow: 0 0 5px 1px rgba(255,90,54,.4); } }
+.row .nm { display: flex; align-items: center; gap: 22px; }
+.row .nm .t span { display: block; color: rgba(233,231,226,.6); }
+.row .nm, .row .line, .row .lk .led { opacity: 0; transform: translateY(4px); transition: opacity 1.1s ease, transform 1.1s ease, color .4s ease; }
+.rdy .row .nm { opacity: 1; transform: none; transition-delay: .4s; }
+.rdy .row .line { opacity: 1; transform: none; transition-delay: .9s; }
+.rdy .row .lk .led { opacity: 1; transform: none; }
+.rdy .row .lk .led:nth-child(1) { transition-delay: 1.4s, 1.4s, 0s; }
+.rdy .row .lk .led:nth-child(2) { transition-delay: 1.85s, 1.85s, 0s; }
+.rdy .row .lk .led:nth-child(3) { transition-delay: 2.3s, 2.3s, 0s; }
+#tip { position: fixed; pointer-events: none; background: #e9e7e2; color: #111; padding: 3px 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; display: none; z-index: 50; }
+
+/* control rail: faint until you reach for it; only stacked blocks open their sliders */
+.rail { position: absolute; left: var(--pad); top: 96px; width: 226px; z-index: 4; max-height: calc(100vh - 96px - 90px); overflow: auto; scrollbar-width: none;
+  opacity: .5; transition: opacity .4s ease; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.rail::-webkit-scrollbar { display: none; }
+.rail:hover, .rail:focus-within { opacity: 1; }
+.m { padding: 0 0 12px; }
+.m h2 { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: inherit; letter-spacing: .12em; color: #f4f2ed; padding: 3px 0; }
+.m h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
+.m h2 .s { margin-left: auto; color: rgba(233,231,226,.5); }
+.m h2 .s button { color: inherit; letter-spacing: inherit; text-transform: inherit; }
+.m h2 .s button:hover { color: #fff; }
+.m.off { padding-bottom: 4px; }
+.m.off h2 { color: rgba(233,231,226,.5); }
+.m.off .body { display: none; }
+.ctl { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) 6.2em; align-items: center; gap: 8px; }
+.ctl label { color: rgba(233,231,226,.62); }
+.ctl output { text-align: right; font-variant-numeric: tabular-nums; color: rgba(233,231,226,.85); text-transform: none; letter-spacing: .02em; }
+.tb { color: rgba(233,231,226,.75); padding: 3px 0; letter-spacing: inherit; text-transform: inherit; }
+.tb:hover { color: #fff; }
+.acts { display: none; }
+label.chk { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: rgba(233,231,226,.62); cursor: pointer; }
+label.chk input { appearance: none; width: 7px; height: 7px; border: 1px solid rgba(233,231,226,.62); border-radius: 50%; }
+label.chk input:checked { background: var(--led); border-color: var(--led); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: rgba(244,242,237,.55); }
+input[type=range]::-moz-range-track { height: 1px; background: rgba(244,242,237,.55); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: #f4f2ed; border: 0; }
+input[type=range]::-moz-range-thumb { width: 7px; height: 7px; border-radius: 50%; background: #f4f2ed; border: 0; }
+
+
+/* ---------- pages (Modules / Signal / Notes): opened from the header, not by scrolling; grey Haas pages over the stack ---------- */
+.pages { position: fixed; inset: 0; z-index: 30; overflow: auto; display: none; background: #e7e7e4; color: #111; font-size: 17px;
+  --ink: #111; --dim: #6a6a6a; --faint: #cbcbc8; --line: #d0d0cd; --bg: #e7e7e4; }
+.pages.on { display: block; animation: fade .5s ease both; }
+.page { display: block; }
+#signal .pg, #notes .pg { padding-top: 10vh; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.caps { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; }
+.pg { padding: 17vh var(--pad) 0; }
+.pg > h2 { font-weight: 400; font-size: clamp(44px, 8.4vh, 116px); line-height: 1; letter-spacing: -.035em; margin-bottom: 12vh; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--pad); }
+.mod { align-items: start; padding: 0 0 11vh; }
+.mod .ttl { grid-column: 1 / span 6; }
+.mod .big { display: block; font-size: clamp(40px, min(8.4vh, 6.6vw), 116px); line-height: 1.02; letter-spacing: -.035em; white-space: nowrap; color: var(--ink); transition: color .25s ease; }
+.mod .big .n { font-size: 13px; letter-spacing: .04em; vertical-align: top; margin-left: .5em; position: relative; top: .9em; }
+.mod.off .big { color: var(--faint); }
+.mod.off .big:hover { color: var(--dim); }
+.mod .st { margin-top: 16px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.scope { grid-column: 7 / span 5; font-size: 13px; line-height: 1.45; }
+.scope dt { text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-top: 18px; }
+.scope dt:first-child { margin-top: 0; }
+.scope dd { font-family: var(--body); max-width: 30em; }
+.scope .desc { font-size: 17px; line-height: 1.25; }
+.scope .mt { font-style: italic; color: var(--dim); }
+.page .body { display: block !important; }
+.page .ctl { grid-template-columns: 7.5em minmax(0, 1fr) 7em; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.page .ctl label { color: var(--dim); }
+.page .ctl output { color: var(--ink); font-family: var(--body); }
+.page .tb { color: var(--dim); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 0; }
+.page .tb:hover { color: var(--ink); }
+.page label.chk { color: var(--dim); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 0; }
+.page label.chk input { border-color: var(--dim); }
+.page input[type=range] { height: 24px; }
+.page input[type=range]::-webkit-slider-runnable-track { background: var(--ink); }
+.page input[type=range]::-moz-range-track { background: var(--ink); }
+.page input[type=range]::-webkit-slider-thumb { width: 11px; height: 11px; margin-top: -5px; background: var(--bg); border: 1px solid var(--ink); }
+.page input[type=range]::-moz-range-thumb { width: 11px; height: 11px; background: var(--bg); border: 1px solid var(--ink); }
+.page input[type=range]:hover::-webkit-slider-thumb { background: var(--ink); }
+.mod.off .body { opacity: .45; }
+.ix { border-top: 1px solid var(--ink); margin: 0 var(--pad); padding: 16px 0 12vh; }
+.ix .lab { margin-bottom: 7vh; }
+.ix li { list-style: none; display: grid; grid-template-columns: 4em 1fr auto; gap: var(--pad); padding: 10px 0 9px; border-bottom: 1px solid var(--line);
+  font-size: clamp(20px, 2.1vw, 32px); letter-spacing: -.015em; }
+.ix li .k, .ix li .y { font-size: 13px; letter-spacing: .04em; padding-top: .5em; text-transform: uppercase; color: var(--dim); }
+.ix li .y { text-align: right; }
+.stmt { align-items: start; padding-bottom: 16vh; }
+.stmt .lab { grid-column: 1 / span 4; }
+.stmt .tx { grid-column: 7 / span 4; font-family: var(--body); }
+.stmt p { margin-bottom: 1em; max-width: 36em; }
+.stmt h4 { font-family: var(--sans); font-weight: 400; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 34px 0 8px; }
+.stmt ul { list-style: none; }
+
+@media (max-width: 800px) {
+  .hd { grid-template-columns: 1fr auto; font-size: 11px; }
+  .hd nav { gap: 10px; }
+  .mod .ttl, .scope, .stmt .lab, .stmt .tx { grid-column: 1 / -1; }
+  .scope { margin-top: 28px; }
+  .mod .big { white-space: normal; font-size: clamp(30px, 9.4vw, 54px); }
+  .ix li { grid-template-columns: 2.4em 1fr; } .ix li .y { display: none; }
+  .hd .line { display: none; }
+  .rail { top: 70px; width: auto; right: var(--pad); max-height: 30vh; opacity: .7; }
+  .row { grid-template-columns: 1fr; gap: 8px; font-size: 11px; bottom: 10px; }
+  .row .line { text-align: left; white-space: normal; }
+  .row .lk { justify-content: flex-start; gap: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .row .nm, .row .line, .row .lk .led { opacity: 1; transform: none; } #stage canvas { opacity: 1; } }
+
+/* embedded in the Cairn project page (2026-12-21): only the playable stack; the project page already has the name and texts */
+.hd { grid-template-columns: 1fr; }
+.hd .who { font-size: 0; }
+.hd .hint { margin-top: 0; font-size: 11px; color: rgba(244,242,237,.55); }
+.hd .line, .hd nav { display: none; }
+.rail { top: 56px; max-height: calc(100vh - 56px - 90px); }
+.row .lk { gap: 20px; flex-wrap: nowrap; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>window.VS = { base: "../virtual_stack/", layout: "haas", clear: 0x111111, targetY: 175, gradient: { level: 0.235 } };</script>
+</head>
+<body>
+
+<header class="hd">
+  <span class="who">Virtual Stack<span class="hint">Drag blocks onto the Core · drag knobs · drag to turn</span></span>
+  <span class="line">A synth you build<br>by stacking blocks.</span>
+  <nav><a href="#" data-nav="stack" class="on">Stack</a><a href="#modules" data-nav="modules">Modules</a><a href="#signal" data-nav="signal">Signal</a><a href="#notes" data-nav="notes">Notes</a></nav>
+</header>
+
+<section id="stack">
+  <div id="stage"><div id="load">Loading the CAD…</div></div>
+
+  <aside class="rail" aria-label="Controls">
+    <section class="m" id="p-core" style="--c:#d2c68e">
+      <h2>Core<span class="s"><button class="tb" id="mode">Mode: Lydian</button></span></h2>
+      <div class="body" data-body="core">
+        <div class="ctl"><label for="root">Root</label><input id="root" type="range" min="0" max="1" step="0.001" value="0.04"><output for="root"></output></div>
+        <div class="ctl"><label for="steps">Steps</label><input id="steps" type="range" min="0" max="1" step="0.001" value="0.3"><output for="steps"></output></div>
+        <div class="ctl"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.001" value="0.7"><output for="vol"></output></div>
+      </div>
+    </section>
+    <section class="m off" id="p-adsr" style="--c:#a9bc86">
+      <h2>ADSR<span class="s" id="t-adsr">on the shelf</span></h2><div class="acts" id="a-adsr"></div>
+      <div class="body" data-body="adsr">
+        <div class="ctl"><label for="adsr0">Attack</label><input id="adsr0" type="range" min="0" max="1" step="0.001" value="0.3"><output for="adsr0"></output></div>
+        <div class="ctl"><label for="adsr1">Decay</label><input id="adsr1" type="range" min="0" max="1" step="0.001" value="0.5"><output for="adsr1"></output></div>
+        <div class="ctl"><label for="adsr2">Sustain</label><input id="adsr2" type="range" min="0" max="1" step="0.001" value="0.7"><output for="adsr2"></output></div>
+        <div class="ctl"><label for="adsr3">Release</label><input id="adsr3" type="range" min="0" max="1" step="0.001" value="0.5"><output for="adsr3"></output></div>
+        <input type="checkbox" id="adsrDrone" hidden>
+      </div>
+    </section>
+    <section class="m off" id="p-rev" style="--c:#c4563f">
+      <h2>Reverb<span class="s" id="t-rev">on the shelf</span></h2><div class="acts" id="a-rev"></div>
+      <div class="body" data-body="rev">
+        <div class="ctl"><label for="rev0">Decay</label><input id="rev0" type="range" min="0" max="1" step="0.001" value="0.5"><output for="rev0"></output></div>
+        <div class="ctl"><label for="rev1">Mix</label><input id="rev1" type="range" min="0" max="1" step="0.001" value="0.7"><output for="rev1"></output></div>
+      </div>
+    </section>
+    <section class="m off" id="p-dist" style="--c:#7fa09a">
+      <h2>Distortion<span class="s" id="t-dist">on the shelf</span></h2><div class="acts" id="a-dist"></div>
+      <div class="body" data-body="dist">
+        <button class="tb" id="distMode">Mode: soft</button>
+        <div class="ctl"><label for="dist0">Drive</label><input id="dist0" type="range" min="0" max="1" step="0.001" value="0.5"><output for="dist0"></output></div>
+        <div class="ctl"><label for="dist1">Tone</label><input id="dist1" type="range" min="0" max="1" step="0.001" value="0.6"><output for="dist1"></output></div>
+        <div class="ctl"><label for="dist2">Level</label><input id="dist2" type="range" min="0" max="1" step="0.001" value="0.8"><output for="dist2"></output></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="row">
+    <div class="nm"><button id="power" class="led" aria-pressed="false">Sound off</button><span class="t">Core<span id="coreLine">Lydian on C3</span></span></div>
+    <span class="line" id="readout">Switch the sound on to start.</span>
+    <nav class="lk" id="lk" aria-label="Snap a block on or off">
+      <button class="led" data-tog="adsr">ADSR</button><button class="led" data-tog="rev">Reverb</button><button class="led" data-tog="dist">Distortion</button>
+    </nav>
+  </div>
+</section>
+<div id="tip"></div>
+
+<!-- pages: opened from the header (no scrolling from the stack) -->
+<div class="pages" id="pages">
+<section class="page" id="modules">
+  <div class="pg">
+    <h2>Modules</h2>
+    <article class="mod grid" data-id="core">
+      <div class="ttl"><span class="big">Core<span class="n">01</span></span><div class="st">always on</div></div>
+      <dl class="scope">
+        <dt>Sound</dt><dd class="desc">A slow drone under a modal step sequencer. The melody walks the mode in four-bar A A B A′ phrases.</dd>
+        <dt>Board</dt><dd class="mt">Teensy 4.1 + audio shield, all the DSP for the stack</dd>
+        <dt>Controls</dt><dd class="slot" data-m="core"></dd>
+      </dl>
+    </article>
+    <article class="mod grid off" data-id="adsr">
+      <div class="ttl"><button class="big" data-tog="adsr">ADSR<span class="n">02</span></button><div class="st" data-st="adsr"></div></div>
+      <dl class="scope">
+        <dt>Sound</dt><dd class="desc">Shapes each melody note with an exponential envelope, gated for half a step.</dd>
+        <dt>Controls</dt><dd class="slot" data-m="adsr"></dd>
+      </dl>
+    </article>
+    <article class="mod grid off" data-id="rev">
+      <div class="ttl"><button class="big" data-tog="rev">Reverb<span class="n">03</span></button><div class="st" data-st="rev"></div></div>
+      <dl class="scope">
+        <dt>Sound</dt><dd class="desc">An eight-line feedback delay network with four allpass diffusers. The tail rings on after the sound is switched off.</dd>
+        <dt>Controls</dt><dd class="slot" data-m="rev"></dd>
+      </dl>
+    </article>
+    <article class="mod grid off" data-id="dist">
+      <div class="ttl"><button class="big" data-tog="dist">Distortion<span class="n">04</span></button><div class="st" data-st="dist"></div></div>
+      <dl class="scope">
+        <dt>Sound</dt><dd class="desc">Four-times oversampled waveshaping with a tone filter after it.</dd>
+        <dt>Controls</dt><dd class="slot" data-m="dist"></dd>
+      </dl>
+    </article>
+    <article class="mod grid" data-id="speaker">
+      <div class="ttl"><span class="big">Speaker<span class="n">05</span></span><div class="st">always on top</div></div>
+      <dl class="scope">
+        <dt>Sound</dt><dd class="desc">Plays the whole stack. On the hardware it gets the audio over Bluetooth from the Core.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="signal">
+  <div class="pg"><h2>Signal</h2></div>
+  <div class="ix"><div class="lab caps">Signal chain, from the Core up</div><ol id="chain"></ol></div>
+</section>
+
+<section class="page" id="notes">
+  <div class="pg">
+    <h2>Notes</h2>
+    <div class="grid stmt">
+      <div class="lab caps">How it works</div>
+      <div class="tx">
+        <p>Each block snaps onto the one below it. Hall sensors read magnet codes in the faces to find the order, and every block sends its knobs to the Core over ESP-NOW. The Core runs the effects in the order they are stacked, so moving the reverb under the distortion changes the sound.</p>
+        <p>This page runs the same sound in the browser and draws each block from its print CAD.</p>
+        <h4>Course</h4>
+        <ul><li>MIT 21M.389 / 589 Audio Computing, Fall 2026</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+
+<script>
+// page glue: entrance, snap LEDs, stack position in each rail header, core line
+(() => {
+  const $ = id => document.getElementById(id);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tog]'); if (!b || !window.__vs) return;
+    const s = window.__vs.S.stack, id = b.dataset.tog, i = s.indexOf(id);
+    if (i >= 0) s.splice(i, 1); else s.push(id);
+    window.__vs.stackChanged();
+  });
+  document.addEventListener('vs:stack', e => {
+    const st = e.detail;
+    document.querySelectorAll('#lk [data-tog]').forEach(b => b.classList.toggle('lit', st.includes(b.dataset.tog)));
+    // rail: stacked blocks in stack order under the Core, shelf blocks after; short state text
+    const rail = document.querySelector('.rail');
+    [...st, ...['adsr', 'rev', 'dist'].filter(id => !st.includes(id))].forEach(id => rail.appendChild($('p-' + id)));
+    for (const id of ['adsr', 'rev', 'dist']) { const i = st.indexOf(id); $('t-' + id).innerHTML = i >= 0 ? `${i + 2} of ${st.length + 1}` : `<button data-tog="${id}">Snap on</button>`; }
+    // Modules page: titles faint on the shelf, state line; Signal page: numbered chain
+    document.querySelectorAll('.mod[data-id]').forEach(a => { const id = a.dataset.id; if (!['adsr', 'rev', 'dist'].includes(id)) return;
+      const i = st.indexOf(id); a.classList.toggle('off', i < 0);
+      a.querySelector('[data-st]').textContent = i >= 0 ? `in the stack, ${i + 2} of ${st.length + 1} from the bottom · click the title to take off` : 'on the shelf · click the title to snap on'; });
+    const NAME = { adsr: 'ADSR', rev: 'Reverb', dist: 'Distortion' }, JOB = { adsr: 'melody envelope', rev: 'space', dist: 'drive' };
+    const rows = [['Core', 'drone + sequencer'], ...st.map(id => [NAME[id], JOB[id]]), ['Speaker', 'out']];
+    $('chain').innerHTML = rows.map((r, i) => `<li><span class="k">${String(i + 1).padStart(2, '0')}</span><span>${r[0]}</span><span class="y">${r[1]}</span></li>`).join('');
+    if (!document.body.classList.contains('rdy')) requestAnimationFrame(() => document.body.classList.add('rdy'));
+  });
+  // pages: the control bodies move into the Modules page while it is open and back to the rail after (same elements, same listeners)
+  const bodies = { core: $('p-core'), adsr: $('p-adsr'), rev: $('p-rev'), dist: $('p-dist') };
+  // Modules, Signal and Notes are one scrolling page over the stack (the stack itself never scrolls into it)
+  const pages = $('pages'), navA = [...document.querySelectorAll('.hd nav a')];
+  const mark = id => navA.forEach(a => a.classList.toggle('on', a.dataset.nav === id));
+  const show = () => {
+    const pg = location.hash.slice(1), page = ['modules', 'signal', 'notes'].includes(pg) ? pg : '';
+    const wasOpen = pages.classList.contains('on');
+    pages.classList.toggle('on', !!page); document.body.classList.toggle('paged', !!page);
+    for (const [id, sec] of Object.entries(bodies)) {
+      const b = document.querySelector(`[data-body="${id}"]`);
+      if (page) document.querySelector(`.slot[data-m="${id}"]`).appendChild(b); else sec.appendChild(b);
+    }
+    if (page) { const top = page === 'modules' ? 0 : $(page).offsetTop; pages.scrollTo({ top, behavior: wasOpen ? 'smooth' : 'auto' }); }
+    mark(page || 'stack');
+  };
+  addEventListener('hashchange', show); show();
+  // while scrolling the pages, the header marks the section in view
+  pages.addEventListener('scroll', () => { let cur = 'modules'; for (const id of ['signal', 'notes']) if ($(id).offsetTop - pages.scrollTop < innerHeight * 0.5) cur = id;
+    if (pages.scrollTop + innerHeight >= pages.scrollHeight - 4) cur = 'notes'; mark(cur); }, { passive: true });
+  const ro = $('readout'), idle = () => document.body.classList.toggle('idle', ro.textContent.startsWith('Switch'));
+  new MutationObserver(idle).observe(ro, { childList: true, characterData: true, subtree: true }); idle();
+  const sync = () => { const m = $('mode').textContent.replace('Mode: ', ''), r = document.querySelector('output[for=root]').textContent; $('coreLine').textContent = r ? `${m} on ${r}` : m; };
+  new MutationObserver(sync).observe($('mode'), { childList: true, characterData: true, subtree: true });
+  new MutationObserver(sync).observe(document.querySelector('output[for=root]'), { childList: true, characterData: true, subtree: true });
+})();
+</script>
+<script>
+// the wheel scrolls the project page instead of zooming the stack
+addEventListener('wheel', e => e.stopImmediatePropagation(), { capture: true, passive: true });
+</script>
+<script type="module" src="../virtual_stack/app.js?v=4h"></script>
+</body>
+</html>
