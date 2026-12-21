@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#121211">
 <title>Yingzhi Ning 寧英智</title>
 <script>/* dark by default; light only if the visitor chose it with the toggle (Allen, 2026-12-21) */ document.documentElement.dataset.theme = "dark"; try { if (localStorage.getItem("yn-mode") === "light") delete document.documentElement.dataset.theme; } catch (e) {}</script>
@@ -144,7 +144,7 @@ body.landing .hd { display: none; }
 /* v07 rev 2 (Allen, 2026-12-17): tagline in two lines to the right of the logo + YINGZHI NING (寧英智 text dropped from the name); floor tagline removed */
 .row .tg { color: #bcb9b3; line-height: 1.5; }
 /* v07 rev 3: the tagline mirrors WORKS: its right edge is as far left of the page centre as WORKS' red dot is right of it (placed by JS, desktop only) */
-@media (min-width: 801px) { .row .tg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; text-align: left; } }
+@media (min-width: 801px) and (min-height: 521px) { .row .tg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; text-align: left; } }
 .rdy .row .lk a:nth-child(1) { transition-delay: 1.4s, 1.4s, 0s; }
 .rdy .row .lk a:nth-child(2) { transition-delay: 1.85s, 1.85s, 0s; }
 .rdy .row .lk a:nth-child(3) { transition-delay: 2.3s, 2.3s, 0s; }
@@ -249,7 +249,7 @@ body.landing .hd { display: none; }
 .vframe iframe { display: block; width: 100%; height: 100%; border: 0; }
 .vfull { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--dim); }
 .vfull:hover { color: var(--ink); }
-@media (max-width: 800px) { .vframe { height: 72vh; } }   /* leaves page to swipe on above and below the frame */
+@media (max-width: 800px), (orientation: landscape) and (max-height: 520px) { .vframe { height: 72vh; height: 72svh; } }   /* leaves page to swipe on above and below the frame */
 .fig { font-size: 12px; color: var(--dim); margin-top: 4px; }
 .run > div { position: relative; }
 .run .cap { position: absolute; left: 0; top: 100%; font-size: 12px; line-height: 1.4; color: var(--dim); font-family: "AHG", "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
@@ -290,32 +290,159 @@ body.landing .hd { display: none; }
 .stmt .tx { grid-column: 7 / span 6; margin: -.3em 0 0 calc(var(--pad) / -2); max-width: 580px; }   /* left edge exactly on the page's middle line (Allen, 2026-12-21) */
 .stmt p { margin-bottom: 1em; }
 
-/* ---------- phones ---------- */
-@media (max-width: 800px) {
+/* ---------- phones (portrait and landscape) ----------
+   The desktop layout is tuned for a 14-inch laptop. On phones (and any short landscape window) the same quiet editorial
+   style is kept: one column, tighter spacing, safe-area margins, larger tap areas and svh so browser bars don't cut content. */
+@media (max-width: 800px), (orientation: landscape) and (max-height: 520px) {
   :root { --fs: 15px; }
-  .row { flex-direction: column; align-items: flex-start; gap: 14px; font-size: 11px; }
-  .row .id img { height: min(var(--lh, 120px), 96px); }
-  .row .lk { gap: 22px; flex-wrap: wrap; }
-  .hd { grid-template-columns: 1fr auto; font-size: 11px; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { overflow-x: clip; }
+
+  /* header: one tight line, bigger tap areas, clear of the notch */
+  .hd { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 10px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right)) 8px calc(var(--pad) + env(safe-area-inset-left));
+    font-size: clamp(9px, 2.75vw, 10.5px); letter-spacing: .035em; line-height: 1.3; }
+  .hd > * { min-width: 0; }
+  .hd .cur-sec { display: none; }   /* on phones it would sit over the pictures */
+  .hd .who { white-space: nowrap; padding: 8px 0; }
   .hd .line { display: none; }
-  .hd nav { gap: 10px; flex-wrap: wrap; }
-  .wl { width: 100%; padding: 46vh var(--pad) 50vh; }
+  .hd .rt { align-items: center; width: 100%; }
+  .hd nav { gap: 0 9px; flex-wrap: wrap; justify-content: flex-end; white-space: normal; min-width: 0; max-width: 100%; }
+  .hd nav a { padding: 8px 0; white-space: nowrap; }
+  .hd nav a.on::before { left: -8px; }
+  .hd .mode { width: 16px; height: 16px; overflow: visible; }
+  .hd .mode::before, .hd .mode .seg, .hd .mode .knob { border-radius: 999px; }
+  .hd .mode .seg span { min-width: 0; }   /* keep the hidden LIGHT/DARK labels inside the circle */
+  .hd .mode::after { content: ""; position: absolute; inset: -7px; }   /* invisible 30px hit area around the small circle */
+
+  /* landing: quiet row stacked at the left of the photo */
+  .row { flex-direction: column; align-items: flex-start; gap: 12px; font-size: 11px; letter-spacing: .12em;
+    left: calc(var(--pad) + env(safe-area-inset-left)); right: calc(var(--pad) + env(safe-area-inset-right)); }
+  .row .id { gap: 14px; }
+  .row .id img { height: min(var(--lh, 120px), 96px); }
+  .row .tg { position: static; top: auto; bottom: auto; display: block; text-align: left; }
+  .row .lk { gap: 10px 18px; flex-wrap: wrap; }
+  .row .lk a { padding: 10px 0 10px 13px; }
+
+  /* works menu */
+  .wl { position: relative; z-index: 1; width: 100%; pointer-events: none;   /* taps pass through the list's empty area to the preview thumbnail below it */
+    padding: 46svh calc(var(--pad) + env(safe-area-inset-right)) 50svh calc(var(--pad) + env(safe-area-inset-left)); }
+  .wl button { pointer-events: auto; }
   .wl button { font-size: clamp(30px, 9.4vw, 54px); white-space: normal; }
-  .pv { left: auto; right: var(--pad); top: 64px; transform: none; width: 34vw; z-index: 0; }
-  .wl { position: relative; z-index: 1; }
+  .pv { left: auto; right: calc(var(--pad) + env(safe-area-inset-right)); top: calc(52px + env(safe-area-inset-top)); transform: none; width: min(54vw, 44svh); z-index: 0; }
   .pv .cap { display: none; }
+
+  /* work pages */
+  .cs { padding: calc(clamp(52px, 8svh, 76px) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right)) 0 calc(var(--pad) + env(safe-area-inset-left)); }
+  .cs .back { display: inline-block; padding: 6px 0 8px; }
+  .cs h1 { font-size: clamp(48px, 13vw, 68px); margin-top: 2.4svh; }
+  .cs .top { margin: clamp(22px, 7svh, 64px) 0 clamp(34px, 10svh, 92px); }
   .scope, .txt, .sec .sh .lab, .sec .sh .txt, .stmt .im, .stmt .tx, .menu .col, .menu .col + .col { grid-column: 1 / -1; }
-  .txt, .sec .sh .txt { margin-top: 28px; }
-  .run { margin-bottom: 12vh; }
+  .scope dd.rl { white-space: normal; }
+  .txt, .sec .sh .txt { margin-top: 24px; }
+  .sec { margin-bottom: clamp(56px, 10svh, 110px); }
+  .sec .sh { margin-bottom: clamp(20px, 5svh, 48px); }
+  .run { position: relative; z-index: 1; margin-bottom: clamp(64px, 12svh, 110px); }   /* captions stay readable over the fading hero on phones */
+  .run .m img { max-height: 84svh; }
+  .run .s img { max-height: 70svh; }
   .run > .xl { grid-column: 1 / -1 !important; }
   .run > .m { grid-column: 1 / -1 !important; }
   .run > .s { grid-column: 2 / span 10 !important; }
   .run > .s + .s { display: none; }   /* phones: pairs of small images become single rows (handled in JS) */
+  .fig { margin-top: 8px; }
+  .run .cap { text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg); }   /* halo so a caption stays readable while the hero ghost passes over it */
+  .vfull { padding: 8px 0; }
+  .ix { margin-top: clamp(64px, 12svh, 140px); padding: 16px 0 calc(clamp(56px, 10svh, 110px) + env(safe-area-inset-bottom)); }
+  .ix .lab { margin-bottom: clamp(28px, 5svh, 56px); }
+  .ix a { grid-template-columns: 1fr; padding: 13px 0 12px; }
+  .ix a .y { display: none; }
+
+  /* materials + methods, statement */
+  .pg { padding: calc(clamp(72px, 11svh, 120px) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right)) calc(clamp(56px, 10svh, 110px) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left)); }
+  .pg h2 { font-size: clamp(42px, 8.4svh, 84px); margin-bottom: clamp(32px, 7svh, 76px); }
   .stmt .im { position: static; margin-bottom: 30px; }
   .stmt .im img, .stmt .tx { max-width: none; }
   .stmt .tx { margin: 0; }
-  .ix a { grid-template-columns: 1fr; }
-  .ix a .y { display: none; }
+}
+
+/* phone held sideways: plenty of width, little height. Phone type and stacked pictures, two columns where they fit. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id lk" "tg lk"; align-items: start;
+    column-gap: 16px; row-gap: 8px; font-size: clamp(9px, 1.35vw, 11px); letter-spacing: .11em; }
+  .row .id { grid-area: id; gap: 12px; }
+  .row .id img { height: min(15svh, 58px); }
+  .row .tg { grid-area: tg; position: static; top: auto; bottom: auto; display: block; text-align: left; }
+  .row .lk { grid-area: lk; justify-self: end; align-self: center; flex-direction: column; gap: 0; }
+  .row .lk a { padding: 9px 0 9px 12px; }
+
+  .pv { width: min(34vw, 64svh); }   /* a bigger preview thumbnail, height-capped so it stays clear of the header */
+  .cs { padding-top: calc(46px + env(safe-area-inset-top)); }
+  .cs .back { padding: 4px 0 6px; }
+  .cs h1 { font-size: clamp(42px, 7vw, 60px); margin-top: 1.2svh; }
+  .cs .top { margin: clamp(16px, 4svh, 26px) 0 clamp(22px, 6svh, 38px); }
+  .scope { grid-column: 1 / span 4; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-items: baseline; font-size: 12.5px; }
+  .scope dt { margin-top: 0; }
+  .scope dd { max-width: none; }
+  .cs .top .txt { grid-column: 6 / span 7; margin-top: 0; }
+  .sec .sh .lab { grid-column: 1 / span 4; }
+  .sec .sh .txt { grid-column: 6 / span 7; margin-top: 0; }
+  .sec { margin-bottom: clamp(44px, 9svh, 70px); }
+  .run { margin-bottom: clamp(56px, 12svh, 80px); }
+  .vframe { height: 78svh; }
+
+  .pg { padding-top: calc(clamp(54px, 13svh, 78px) + env(safe-area-inset-top)); }
+  .pg h2 { margin-bottom: clamp(18px, 5svh, 34px); }
+  .menu .col { grid-column: 1 / span 6; }
+  .menu .col + .col { grid-column: 7 / span 6; }
+  .stmt .im { grid-column: 1 / span 5; margin-bottom: 0; }
+  .stmt .tx { grid-column: 7 / span 6; margin: 0; }
+}
+
+/* portrait phones (Allen, 2026-12-21): logo + name at the top-left, the tagline at the top-right, and
+   Works / Materials + Methods / Statement in a row along the bottom. The bottom strip is the pale floor,
+   so the links there take the floor's dark grey. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .row { top: 0; bottom: 0; transform: translateY(0); display: block; }
+  .row .id { position: absolute; left: 0; top: calc(20px + env(safe-area-inset-top)); align-items: flex-start; gap: 12px; }   /* name's line level with the tagline's first line (Allen) */
+  .row .id img { height: min(var(--lh, 120px), 72px); }
+  .row .tg { position: absolute; right: 0; top: calc(20px + env(safe-area-inset-top)); text-align: right; width: max-content; }
+  .row .lk { position: absolute; left: 0; right: 0; bottom: calc(42px + env(safe-area-inset-bottom)); flex-wrap: nowrap; justify-content: space-between; }
+  .row .lk a { color: #3f3d3a; }
+  .row .lk a:hover { color: #111; }
+}
+
+/* portrait Materials + Methods (Allen): Electronics & code is the second group (Acoustics, Electronics, Fabrication, Sound).
+   The two desktop columns flatten into one column here, so the groups are reordered with flex order. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .menu { display: flex; flex-direction: column; }
+  .menu .col { display: contents; }
+  .menu .col:first-child .grp:nth-child(1) { order: 1; }   /* Acoustics & loudspeakers */
+  .menu .col:last-child .grp:nth-child(1) { order: 2; }    /* Electronics & code */
+  .menu .col:first-child .grp:nth-child(2) { order: 3; }   /* Fabrication */
+  .menu .col:last-child .grp:nth-child(2) { order: 4; }    /* Sound & composition */
+}
+
+/* very narrow portrait phones: smaller logo and tighter type so the bottom row still fits */
+@media (max-width: 360px) and (orientation: portrait) {
+  .row { font-size: 10px; letter-spacing: .1em; }
+  .row .id img { height: min(var(--lh, 120px), 56px); }
+  .row .lk { font-size: 9px; letter-spacing: .08em; }
+  .row .lk a { padding: 7px 0 7px 10px; white-space: nowrap; }
+}
+
+/* very narrow phones: tighter header so the nav fits beside the name */
+@media (max-width: 400px) {
+  .hd { gap: 0 6px; font-size: 8.5px; }
+  .hd nav { gap: 0 5px; }
+  .hd nav a.on::before { left: -6px; }
+  .menu .item { gap: 0 6px; }
+}
+
+/* touch screens: no sticky hover effects on the mode pill or links */
+@media (max-width: 800px) and (hover: none), (orientation: landscape) and (max-height: 520px) and (hover: none) {
+  .hd .mode:hover:not(.fold) { width: 16px; height: 16px; border-color: var(--dim); }
+  .hd .mode:hover:not(.fold)::before { opacity: 1; }
+  .hd .mode:hover:not(.fold) .seg { opacity: 0; }
 }
 
 /* ---------- font mix test (Allen, 2026-11-20) ----------
@@ -539,7 +666,7 @@ const enc = f => R + f.split("/").map(encodeURIComponent).join("/");
 const isVid = f => /\.mp4$/i.test(f);
 const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
-const mobile = () => matchMedia("(max-width: 800px)").matches;
+const mobile = () => matchMedia("(max-width: 800px), (orientation: landscape) and (max-height: 520px)").matches;
 
 /* ---------- works menu ---------- */
 $("#wl").innerHTML = P.map((p, i) => `<li><button data-w="${p.id}">${esc(p.t)}<span class="n">${String(i + 1).padStart(2, "0")}</span></button></li>`).join("");
@@ -590,7 +717,7 @@ function alignWl() {
   const last = $$("#wl button").pop(), frVp = $("#pv .fr").getBoundingClientRect().top;
   wl.style.paddingBottom = Math.ceil(Math.max(0, innerHeight - (frVp - capOff) - last.offsetHeight) + 2) + "px";
 }
-addEventListener("resize", () => { if ($("#works").classList.contains("on")) alignWl(); });
+addEventListener("resize", () => { if ($("#works").classList.contains("on")) { alignWl(); if (mobile()) requestAnimationFrame(byScroll); } });
 if (document.fonts) document.fonts.ready.then(() => { if ($("#works").classList.contains("on")) alignWl(); });
 let wlOff = 0;   // how far the pick line sits below the page's own line, set by a hover (desktop)
 const wlLine = () => mobile() ? innerHeight / 2 : $("#pv .fr").getBoundingClientRect().top;
@@ -821,8 +948,11 @@ function placeCaps() {
   $$("#cs .run .cap").forEach(c => {
     const el = c.previousElementSibling; if (!el) return;
     const v = vis(el), b = c.parentElement.getBoundingClientRect();
-    c.style.left = (v.left - b.left).toFixed(1) + "px"; c.style.top = (v.bottom - b.top + 6).toFixed(1) + "px";
-    c.style.width = Math.max(v.width, 200).toFixed(0) + "px";
+    let left = v.left - b.left, width = Math.max(v.width, 200);
+    const sec = c.closest(".sec");   /* the section clips overflow-x: keep the caption inside its edges (a full-width hero's caption would lose its first letters) */
+    if (sec) { const s = sec.getBoundingClientRect(); left = Math.max(left, s.left - b.left); width = Math.min(width, s.right - s.left); }
+    c.style.left = left.toFixed(1) + "px"; c.style.top = (v.bottom - b.top + 6).toFixed(1) + "px";
+    c.style.width = width.toFixed(0) + "px";
   });
 }
 /* Image rows with lots of air and varied sizes. The most striking or monumental images (Allen, 2026-11-20) are set big;
@@ -1159,7 +1289,7 @@ function levelMode() {
   const cs = getComputedStyle(a), c = document.createElement("canvas").getContext("2d");
   c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   const t = c.measureText("S"), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35, r = a.getBoundingClientRect();
-  const capMid = r.top + (lh - (t.fontBoundingBoxAscent + t.fontBoundingBoxDescent)) / 2 + t.fontBoundingBoxAscent - t.actualBoundingBoxAscent / 2;
+  const capMid = r.top + (parseFloat(cs.paddingTop) || 0) + (lh - (t.fontBoundingBoxAscent + t.fontBoundingBoxDescent)) / 2 + t.fontBoundingBoxAscent - t.actualBoundingBoxAscent / 2;
   m.style.setProperty("--my", "0px"); const b = m.getBoundingClientRect();
   m.style.setProperty("--my", (capMid - (b.top + b.height / 2)).toFixed(2) + "px");
 }
