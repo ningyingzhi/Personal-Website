@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#e7e7e4">
+<meta name="theme-color" content="#121211">
 <title>Yingzhi Ning 寧英智</title>
-<script>try { if (localStorage.getItem("yn-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<script>/* dark by default; light only if the visitor chose it with the toggle (Allen, 2026-12-21) */ document.documentElement.dataset.theme = "dark"; try { if (localStorage.getItem("yn-mode") === "light") delete document.documentElement.dataset.theme; } catch (e) {}</script>
 <!--
   v2/photo-landing/index_v05_alte-haas-mix.html (font mix test of index.html, 2026-11-20; v4: quiet landing after Allen's sketch Q3 v7: full-bleed landing.jpg, one row of small capitals on the dark beam, logo 2 in grey with its circles (logo2_beam.png).
   Older: index_v01_white-strip.html, index_v02_transparent-strip.html, index_v03_wide-strip.html)
@@ -339,7 +339,7 @@ body.landing .hd { display: none; }
 <header class="hd">
   <a class="who" href="#">Yingzhi Ning</a>
   <span class="line" id="hdline"><span class="on">Sound as a physical<br>and design medium</span><span></span></span>
-  <div class="rt"><nav><a href="#works" data-nav="works">Works</a><a href="#materials" data-nav="materials">Materials + Methods</a><a href="#statement" data-nav="statement">Statement</a><button class="mode" id="mode" type="button" aria-label="Switch to dark mode"><span class="seg"><i class="knob"></i><span data-t="light">Light</span><span data-t="dark">Dark</span></span></button></nav><div class="cur-sec" id="cursec" aria-live="polite"><span></span><span></span></div></div>
+  <div class="rt"><nav><a href="#works" data-nav="works">Works</a><a href="#materials" data-nav="materials">Materials + Methods</a><a href="#statement" data-nav="statement">Statement</a><button class="mode" id="mode" type="button" aria-label="Switch to light mode"><span class="seg"><i class="knob"></i><span data-t="light">Light</span><span data-t="dark">Dark</span></span></button></nav><div class="cur-sec" id="cursec" aria-live="polite"><span></span><span></span></div></div>
 </header>
 
 <!-- landing -->
@@ -1144,12 +1144,12 @@ function setTheme(t) {
   if (d) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   $("#mode").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
   document.querySelector('meta[name="theme-color"]').content = d ? "#121211" : "#e7e7e4";
-  try { localStorage.setItem("yn-theme", d ? "dark" : "light"); } catch (e) {}
   $$("#mode .seg span").forEach(x => x.classList.toggle("on", x.dataset.t === (d ? "dark" : "light")));
 }
 // a click anywhere on the toggle flips the mode. Either way the toggle folds back until the pointer leaves.
 $("#mode").addEventListener("click", e => {
   setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");   // anywhere on the pill switches to the other mode (Allen, 2026-11-20)
+  try { localStorage.setItem("yn-mode", document.documentElement.dataset.theme === "dark" ? "dark" : "light"); } catch (e) {}   // remember only a real choice
   $("#mode").classList.add("fold");
 });
 $("#mode").addEventListener("pointerleave", () => $("#mode").classList.remove("fold"));
